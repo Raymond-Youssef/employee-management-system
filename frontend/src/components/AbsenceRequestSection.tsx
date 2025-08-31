@@ -78,14 +78,13 @@ const AbsenceRequestSection: React.FC<AbsenceRequestSectionProps> = ({
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Reason</label>
+                <label className="block text-sm font-medium text-gray-700">Reason (Optional)</label>
                 <textarea
-                  required
                   rows={3}
                   value={formData.reason}
                   onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  placeholder="Please provide a reason for your absence..."
+                  placeholder="Please provide a reason for your absence (optional)..."
                 />
               </div>
               <div className="flex space-x-3">

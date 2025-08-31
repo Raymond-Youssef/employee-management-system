@@ -18,8 +18,8 @@ ActiveRecord::Schema[7.1].define(version: 3) do
     t.bigint "user_id", null: false
     t.date "start_date", null: false
     t.date "end_date", null: false
-    t.text "reason", null: false
-    t.integer "status", default: 0
+    t.text "reason"
+    t.string "status", default: "pending"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["start_date"], name: "index_absence_requests_on_start_date"
@@ -43,7 +43,7 @@ ActiveRecord::Schema[7.1].define(version: 3) do
     t.string "password_digest", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
-    t.integer "role", default: 0
+    t.string "role", default: "employee"
     t.string "department"
     t.string "position"
     t.string "phone"

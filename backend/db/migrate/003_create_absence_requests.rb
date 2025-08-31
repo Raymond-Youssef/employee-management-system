@@ -4,8 +4,8 @@ class CreateAbsenceRequests < ActiveRecord::Migration[7.1]
       t.references :user, null: false, foreign_key: true
       t.date :start_date, null: false
       t.date :end_date, null: false
-      t.text :reason, null: false
-      t.integer :status, default: 0
+      t.text :reason
+      t.string :status, default: 'pending'
       
       t.timestamps
     end

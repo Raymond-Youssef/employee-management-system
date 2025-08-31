@@ -10,7 +10,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true
   validates :first_name, :last_name, :role, presence: true
   
-  enum role: { employee: 0, manager: 1 }
+  enum role: %w[employee manager].index_by(&:to_sym)
   
   def full_name
     "#{first_name} #{last_name}"

@@ -5,7 +5,7 @@ class CreateUsers < ActiveRecord::Migration[7.1]
       t.string :password_digest, null: false
       t.string :first_name, null: false
       t.string :last_name, null: false
-      t.integer :role, default: 0
+      t.string :role, default: 'employee'
       t.string :department
       t.string :position
       t.string :phone

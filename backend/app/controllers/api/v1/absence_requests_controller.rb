@@ -56,7 +56,7 @@ class Api::V1::AbsenceRequestsController < ApplicationController
       id: absence_request.id,
       start_date: absence_request.start_date,
       end_date: absence_request.end_date,
-      reason: absence_request.reason,
+      reason: absence_request.reason || 'No reason provided',
       status: absence_request.status,
       created_at: absence_request.created_at
     }

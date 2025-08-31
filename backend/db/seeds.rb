@@ -123,6 +123,14 @@ AbsenceRequest.create!(
   status: 'approved'
 )
 
+AbsenceRequest.create!(
+  user: employee1,
+  start_date: 3.weeks.from_now,
+  end_date: 3.weeks.from_now + 1.day,
+  reason: nil,
+  status: 'pending'
+)
+
 puts "Seed data created successfully!"
 puts "You can login with:"
 puts "  Manager: john.manager@company.com / password123"
