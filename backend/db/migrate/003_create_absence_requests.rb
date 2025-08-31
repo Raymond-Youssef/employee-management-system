@@ -6,10 +6,10 @@ class CreateAbsenceRequests < ActiveRecord::Migration[7.1]
       t.date :end_date, null: false
       t.text :reason
       t.string :status, default: 'pending'
-      
+
       t.timestamps
     end
-    
+
     add_index :absence_requests, :start_date
     add_index :absence_requests, :status
   end
