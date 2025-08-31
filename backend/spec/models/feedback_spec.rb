@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Feedback, type: :model do
+RSpec.describe Feedback do
   let(:author) { Fabricate(:user) }
   let(:employee) { Fabricate(:user) }
 

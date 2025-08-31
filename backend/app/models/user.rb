@@ -28,16 +28,16 @@ class User < ApplicationRecord
     chain
   end
 
-  def is_in_management_chain_of?(user)
+  def in_management_chain_of?(user)
     user.management_chain.include?(self)
   end
 
-  def is_direct_manager_of?(user)
+  def direct_manager_of?(user)
     user.manager_id == id
   end
 
   def can_manage?(user)
-    is_in_management_chain_of?(user)
+    in_management_chain_of?(user)
   end
 
   def can_view_sensitive_data?(user)

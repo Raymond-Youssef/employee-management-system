@@ -42,7 +42,7 @@ module Api
       end
 
       def polish_feedback(content)
-        HuggingFaceService.new.polish_text(content)
+        PolishText.new(content).call
       rescue StandardError => e
         Rails.logger.error "Failed to polish feedback: #{e.message}"
         content

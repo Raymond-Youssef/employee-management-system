@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe User, type: :model do
+RSpec.describe User do
   describe 'validations' do
     it { is_expected.to validate_presence_of(:email) }
     it { is_expected.to validate_uniqueness_of(:email) }
@@ -18,9 +18,9 @@ RSpec.describe User, type: :model do
 
   describe 'instance methods' do
     let!(:manager) { Fabricate(:user) }
-    let!(:employee) { Fabricate(:user, manager:) }
     let!(:sub_manager) { Fabricate(:user, manager:) }
-    let!(:sub_employee) { Fabricate(:user, manager:) }
+    let!(:employee) { Fabricate(:user, manager:) }
+    let!(:sub_employee) { Fabricate(:user, manager: sub_manager) }
 
     describe '#full_name' do
       it 'returns first name and last name concatenated' do
@@ -51,24 +51,24 @@ RSpec.describe User, type: :model do
       end
     end
 
-    describe '#is_in_management_chain_of?' do
+    describe '#in_management_chain_of?' do
       it 'returns true if user is in the management chain' do
-        expect(manager.is_in_management_chain_of?(sub_employee)).to be true
-        expect(sub_manager.is_in_management_chain_of?(sub_employee)).to be true
+        expect(manager.in_management_chain_of?(sub_employee)).to be true
+        expect(sub_manager.in_management_chain_of?(sub_employee)).to be true
       end
 
       it 'returns false if user is not in the management chain' do
-        expect(employee.is_in_management_chain_of?(sub_employee)).to be false
+        expect(employee.in_management_chain_of?(sub_employee)).to be false
       end
     end
 
-    describe '#is_direct_manager_of?' do
+    describe '#direct_manager_of?' do
       it 'returns true if user is direct manager' do
-        expect(manager.is_direct_manager_of?(employee)).to be true
+        expect(manager.direct_manager_of?(employee)).to be true
       end
 
       it 'returns false if user is not direct manager' do
-        expect(manager.is_direct_manager_of?(sub_employee)).to be false
+        expect(manager.direct_manager_of?(sub_employee)).to be false
       end
     end
 

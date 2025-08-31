@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe AbsenceRequest, type: :model do
+RSpec.describe AbsenceRequest do
   let(:user) { Fabricate(:user) }
 
   describe 'validations' do
