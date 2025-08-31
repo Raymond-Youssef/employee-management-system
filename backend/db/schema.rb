@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 3) do
+ActiveRecord::Schema[7.1].define(version: 4) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -43,7 +43,6 @@ ActiveRecord::Schema[7.1].define(version: 3) do
     t.string "password_digest", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
-    t.string "role", default: "employee"
     t.string "department"
     t.string "position"
     t.string "phone"
@@ -53,8 +52,10 @@ ActiveRecord::Schema[7.1].define(version: 3) do
     t.bigint "manager_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "type"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["manager_id"], name: "index_users_on_manager_id"
+    t.index ["type"], name: "index_users_on_type"
   end
 
   add_foreign_key "absence_requests", "users"
