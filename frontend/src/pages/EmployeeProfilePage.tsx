@@ -73,8 +73,11 @@ const EmployeeProfilePage = () => {
     </div>
   )
 
-  const canViewSensitive = Boolean(currentUser?.id === employee.id || 
-    (currentUser && isManager(currentUser) && employee.manager_id === currentUser.id))
+  // Backend determines who can view sensitive data based on management chain
+  const canViewSensitive = employee.show_sensitive_data || false
+  
+  // For editing, we use the same logic as viewing sensitive data
+  // Backend handles authorization, so if user can view, they can edit
   const canEdit = canViewSensitive
   const isOwnProfile = Boolean(currentUser?.id === employee.id)
   const isCurrentUserManager = Boolean(currentUser && isManager(currentUser) && employee.manager_id === currentUser.id)

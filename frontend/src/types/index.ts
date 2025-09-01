@@ -11,9 +11,8 @@ export interface User {
   salary?: number
   hire_date?: string
   manager_id?: number
-  // Helper property to determine if user is a manager
-  // This would need to be computed by the backend or frontend
   is_manager?: boolean
+  show_sensitive_data?: boolean
 }
 
 // Helper function to determine if a user is a manager
