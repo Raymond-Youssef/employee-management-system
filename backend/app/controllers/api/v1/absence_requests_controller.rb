@@ -14,8 +14,7 @@ module Api
       def create
         authorize(:self)
         
-        absence_request = @employee.absence_requests.build(absence_request_params)
-        absence_request.save!
+        absence_request = @employee.absence_requests.create!(absence_request_params)
         render_success absence_request, serializer: AbsenceRequestSerializer, status: :created
       end
 

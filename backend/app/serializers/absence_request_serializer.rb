@@ -1,7 +1,9 @@
-class AbsenceRequestSerializer < ActiveModel::Serializer
-  attributes :id, :start_date, :end_date, :reason, :status, :created_at
+class AbsenceRequestSerializer
+  include JSONAPI::Serializer
+  
+  attributes :id, :start_date, :end_date, :status, :created_at
+
+  attribute(:reason) { |object| object.reason || 'No reason provided' }
 
   belongs_to :user, serializer: UserSerializer
-
-  def reason = object.reason || 'No reason provided'
 end

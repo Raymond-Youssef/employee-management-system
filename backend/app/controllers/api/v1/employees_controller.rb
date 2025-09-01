@@ -3,6 +3,7 @@ module Api
     class EmployeesController < ApplicationController
       before_action :set_employee, only: %i[show update]
 
+      # TODO: paginate
       def index
         employees = User.all
         render_success employees, each_serializer: UserSerializer, include_sensitive: false
