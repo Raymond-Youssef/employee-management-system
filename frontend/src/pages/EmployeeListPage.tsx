@@ -9,8 +9,22 @@ const EmployeeListPage = () => {
     queryFn: () => employeeService.getAll().then(res => res.data)
   })
 
-  if (isLoading) return <div>Loading employees...</div>
-  if (error) return <div>Error loading employees</div>
+  if (isLoading) return (
+    <div className="flex items-center justify-center min-h-64">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+        <p className="mt-4 text-sm text-gray-600">Loading employees...</p>
+      </div>
+    </div>
+  )
+  
+  if (error) return (
+    <div className="rounded-md bg-red-50 p-4">
+      <div className="text-center">
+        <p className="text-sm text-red-800">Error loading employees. Please try again.</p>
+      </div>
+    </div>
+  )
 
   return (
     <div className="px-4 py-6 sm:px-0">

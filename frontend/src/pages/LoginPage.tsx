@@ -32,9 +32,10 @@ const LoginPage = () => {
             Sign in to Employee Portal
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Demo accounts: john.manager@company.com or alice.dev@company.com
-            <br />
-            Password: password123
+            Demo accounts:<br />
+            Manager: <strong>michael.williams@company.com</strong><br />
+            Employee: <strong>alice.wilson@company.com</strong><br />
+            Password: <strong>password123</strong>
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>

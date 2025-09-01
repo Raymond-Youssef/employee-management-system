@@ -1,6 +1,7 @@
 import { useAuth } from '../context/AuthContext'
 import { Link } from 'react-router-dom'
 import { isManager, getUserRole } from '../types'
+import ManagerTools from '../components/ManagerTools'
 
 const DashboardPage = () => {
   const { user } = useAuth()
@@ -51,12 +52,7 @@ const DashboardPage = () => {
         </Link>
 
         {user && isManager(user) && (
-          <div className="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3">
-            <div>
-              <p className="text-sm font-medium text-gray-900">Manager Tools</p>
-              <p className="text-sm text-gray-500">Approve requests and manage your team</p>
-            </div>
-          </div>
+          <ManagerTools managerId={user.id} />
         )}
       </div>
     </div>
