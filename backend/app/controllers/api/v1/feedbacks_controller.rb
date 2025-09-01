@@ -5,7 +5,7 @@ module Api
 
       def index
         feedbacks = @employee.received_feedbacks.recent.includes(:author)
-        render json: feedbacks.map { |f| serialize_feedback(f) }
+        render_success feedbacks, each_serializer: FeedbackSerializer
       end
 
       def create
@@ -14,11 +14,8 @@ module Api
 
         feedback.content = polish_feedback(feedback.content) if params[:polish_with_ai] == true
 
-        if feedback.save
-          render json: serialize_feedback(feedback), status: :created
-        else
-          render json: { errors: feedback.errors.full_messages }, status: :unprocessable_entity
-        end
+        feedback.save!
+        render_success feedback, serializer: FeedbackSerializer, status: :created
       end
 
       private
@@ -31,15 +28,6 @@ module Api
         params.permit(:content)
       end
 
-      def serialize_feedback(feedback)
-        {
-          id: feedback.id,
-          content: feedback.content,
-          author_name: feedback.author.full_name,
-          author_id: feedback.author_id,
-          created_at: feedback.created_at
-        }
-      end
 
       def polish_feedback(content)
         PolishText.new(content).call
