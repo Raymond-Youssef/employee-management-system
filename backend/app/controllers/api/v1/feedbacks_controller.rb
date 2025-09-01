@@ -4,18 +4,20 @@ module Api
       before_action :set_employee
 
       def index
-        feedbacks = @employee.received_feedbacks.recent.includes(:author)
-        render_success feedbacks, each_serializer: FeedbackSerializer
+        feedbacks = @employee.received_feedbacks.recent.includes(:author, :employee)
+        render_success FeedbackSerializer.attributes_only(feedbacks)
       end
 
       def create
         feedback = @employee.received_feedbacks.build(feedback_params)
         feedback.author = current_user
 
-        feedback.content = polish_feedback(feedback.content) if params[:polish_with_ai] == true
+        if params[:polish_with_ai].to_s.eql?('true')
+          feedback.content = PolishText.new(feedback.content).call
+        end
 
         feedback.save!
-        render_success feedback, serializer: FeedbackSerializer, status: :created
+        render_success FeedbackSerializer.attributes_only(feedback), status: :created
       end
 
       private
@@ -26,13 +28,6 @@ module Api
 
       def feedback_params
         params.permit(:content)
-      end
-
-      def polish_feedback(content)
-        PolishText.new(content).call
-      rescue StandardError => e
-        Rails.logger.error "Failed to polish feedback: #{e.message}"
-        content
       end
     end
   end

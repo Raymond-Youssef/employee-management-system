@@ -1,6 +1,11 @@
 class FeedbackSerializer < BaseSerializer
   attributes :id, :content, :created_at, :updated_at
 
-  belongs_to :author, serializer: UserSerializer
-  belongs_to :employee, serializer: UserSerializer
+  attribute :author do |feedback|
+    UserSerializer.attributes_only(feedback.author)
+  end
+
+  attribute :employee do |feedback|
+    UserSerializer.attributes_only(feedback.employee)
+  end
 end
