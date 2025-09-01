@@ -101,7 +101,7 @@ const FeedbackSection: React.FC<FeedbackSectionProps> = ({
               <div key={feedback.id} className="bg-gray-50 rounded-lg p-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{feedback.author_name}</p>
+                    <p className="text-sm font-medium text-gray-900">{feedback.author.full_name}</p>
                     <p className="text-sm text-gray-500">
                       {format(new Date(feedback.created_at), 'MMM d, yyyy')}
                     </p>

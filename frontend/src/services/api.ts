@@ -55,7 +55,7 @@ export const feedbackService = {
 export const absenceService = {
   getByEmployee: (employeeId: number) =>
     api.get<AbsenceRequest[]>(`/employees/${employeeId}/absence_requests`),
-  create: (employeeId: number, data: Omit<AbsenceRequest, 'id' | 'status' | 'created_at'>) =>
+  create: (employeeId: number, data: Omit<AbsenceRequest, 'id' | 'user_id' | 'status' | 'created_at' | 'updated_at'>) =>
     api.post<AbsenceRequest>(`/employees/${employeeId}/absence_requests`, data),
   updateStatus: (employeeId: number, requestId: number, status: string) =>
     api.patch<AbsenceRequest>(`/employees/${employeeId}/absence_requests/${requestId}`, { status }),

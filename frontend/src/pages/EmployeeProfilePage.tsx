@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { useQuery, useMutation, useQueryClient } from 'react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { employeeService, feedbackService, absenceService } from '../services/api'
 import ProfileView from '../components/ProfileView'
 import FeedbackSection from '../components/FeedbackSection'
 import AbsenceRequestSection from '../components/AbsenceRequestSection'
+import { isManager } from '../types'
 
 const EmployeeProfilePage = () => {
   const { id } = useParams<{ id: string }>()
@@ -13,62 +14,56 @@ const EmployeeProfilePage = () => {
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState('profile')
 
-  const { data: employee, isLoading } = useQuery(
-    ['employee', id],
-    () => employeeService.getById(Number(id)).then(res => res.data),
-    { enabled: !!id }
-  )
+  const { data: employee, isLoading } = useQuery({
+    queryKey: ['employee', id],
+    queryFn: () => employeeService.getById(Number(id!)).then(res => res.data),
+    enabled: !!id
+  })
 
-  const { data: feedbacks } = useQuery(
-    ['feedbacks', id],
-    () => feedbackService.getByEmployee(Number(id)).then(res => res.data),
-    { enabled: !!id }
-  )
+  const { data: feedbacks } = useQuery({
+    queryKey: ['feedbacks', id],
+    queryFn: () => feedbackService.getByEmployee(Number(id!)).then(res => res.data),
+    enabled: !!id
+  })
 
-  const { data: absenceRequests } = useQuery(
-    ['absenceRequests', id],
-    () => absenceService.getByEmployee(Number(id)).then(res => res.data),
-    { enabled: !!id && (currentUser?.id === Number(id) || currentUser?.role === 'manager') }
-  )
+  const { data: absenceRequests } = useQuery({
+    queryKey: ['absenceRequests', id],
+    queryFn: () => absenceService.getByEmployee(Number(id!)).then(res => res.data),
+    enabled: Boolean(id && currentUser && (currentUser.id === Number(id) || isManager(currentUser)))
+  })
 
-  const createFeedbackMutation = useMutation(
-    (data: { content: string; polishWithAI: boolean }) =>
-      feedbackService.create(Number(id), data.content, data.polishWithAI),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['feedbacks', id])
-      }
+  const createFeedbackMutation = useMutation({
+    mutationFn: (data: { content: string; polishWithAI: boolean }) =>
+      feedbackService.create(Number(id!), data.content, data.polishWithAI),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feedbacks', id] })
     }
-  )
+  })
 
-  const createAbsenceRequestMutation = useMutation(
-    (data: { start_date: string; end_date: string; reason: string }) =>
-      absenceService.create(Number(id), data),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['absenceRequests', id])
-      }
+  const createAbsenceRequestMutation = useMutation({
+    mutationFn: (data: { start_date: string; end_date: string; reason: string }) =>
+      absenceService.create(Number(id!), data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['absenceRequests', id] })
     }
-  )
+  })
 
-  const updateAbsenceStatusMutation = useMutation(
-    ({ requestId, status }: { requestId: number; status: string }) =>
-      absenceService.updateStatus(Number(id), requestId, status),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['absenceRequests', id])
-      }
+  const updateAbsenceStatusMutation = useMutation({
+    mutationFn: ({ requestId, status }: { requestId: number; status: string }) =>
+      absenceService.updateStatus(Number(id!), requestId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['absenceRequests', id] })
     }
-  )
+  })
 
   if (isLoading) return <div>Loading...</div>
   if (!employee) return <div>Employee not found</div>
 
-  const canViewSensitive = currentUser?.id === employee.id || 
-    (currentUser?.role === 'manager' && employee.manager_id === currentUser.id)
+  const canViewSensitive = Boolean(currentUser?.id === employee.id || 
+    (currentUser && isManager(currentUser) && employee.manager_id === currentUser.id))
   const canEdit = canViewSensitive
-  const isOwnProfile = currentUser?.id === employee.id
-  const isManager = currentUser?.role === 'manager' && employee.manager_id === currentUser.id
+  const isOwnProfile = Boolean(currentUser?.id === employee.id)
+  const isCurrentUserManager = Boolean(currentUser && isManager(currentUser) && employee.manager_id === currentUser.id)
 
   const tabs = [
     { id: 'profile', name: 'Profile' },
@@ -129,7 +124,7 @@ const EmployeeProfilePage = () => {
             <AbsenceRequestSection
               requests={absenceRequests || []}
               canCreateRequest={isOwnProfile}
-              canApproveRequests={isManager}
+              canApproveRequests={isCurrentUserManager}
               onCreateRequest={createAbsenceRequestMutation.mutate}
               onUpdateStatus={(requestId, status) => 
                 updateAbsenceStatusMutation.mutate({ requestId, status })

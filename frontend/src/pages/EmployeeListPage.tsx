@@ -1,12 +1,13 @@
-import { useQuery } from 'react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { employeeService } from '../services/api'
+import {getUserRole, isManager} from '../types'
 
 const EmployeeListPage = () => {
-  const { data: employees, isLoading, error } = useQuery(
-    'employees',
-    () => employeeService.getAll().then(res => res.data)
-  )
+  const { data: employees, isLoading, error } = useQuery({
+    queryKey: ['employees'],
+    queryFn: () => employeeService.getAll().then(res => res.data)
+  })
 
   if (isLoading) return <div>Loading employees...</div>
   if (error) return <div>Error loading employees</div>
@@ -65,9 +66,9 @@ const EmployeeListPage = () => {
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          employee.role === 'manager' ? 'bg-purple-100 text-purple-800' : 'bg-green-100 text-green-800'
+                            isManager(employee) ? 'bg-purple-100 text-purple-800' : 'bg-green-100 text-green-800'
                         }`}>
-                          {employee.role}
+                          {getUserRole(employee)}
                         </span>
                       </td>
                       <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { User } from '../types'
-import { useMutation, useQueryClient } from 'react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { employeeService } from '../services/api'
 
 interface ProfileViewProps {
@@ -14,15 +14,13 @@ const ProfileView: React.FC<ProfileViewProps> = ({ employee, canViewSensitive, c
   const [formData, setFormData] = useState(employee)
   const queryClient = useQueryClient()
 
-  const updateMutation = useMutation(
-    (data: Partial<User>) => employeeService.update(employee.id, data),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['employee', employee.id])
-        setIsEditing(false)
-      }
+  const updateMutation = useMutation({
+    mutationFn: (data: Partial<User>) => employeeService.update(employee.id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['employee', employee.id] })
+      setIsEditing(false)
     }
-  )
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -115,10 +113,10 @@ const ProfileView: React.FC<ProfileViewProps> = ({ employee, canViewSensitive, c
           </button>
           <button
             type="submit"
-            disabled={updateMutation.isLoading}
+            disabled={updateMutation.isPending}
             className="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
-            {updateMutation.isLoading ? 'Saving...' : 'Save'}
+            {updateMutation.isPending ? 'Saving...' : 'Save'}
           </button>
         </div>
       </form>

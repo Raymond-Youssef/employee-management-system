@@ -1,5 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { getUserRole } from '../types'
 
 const Layout = () => {
   const { user, logout } = useAuth()
@@ -36,7 +37,7 @@ const Layout = () => {
             </div>
             <div className="flex items-center">
               <span className="text-sm text-gray-700 mr-4">
-                {user?.full_name} ({user?.role})
+                {user?.full_name} ({user && getUserRole(user)})
               </span>
               <button
                 onClick={handleLogout}
