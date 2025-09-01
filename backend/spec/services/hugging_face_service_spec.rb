@@ -81,7 +81,13 @@ RSpec.describe HuggingFaceService do
         let(:mock_http) { instance_double(Net::HTTP) }
         let(:mock_response) { instance_double(Net::HTTPResponse) }
         let(:successful_api_response) do
-          [{ 'generated_text' => 'This text needs grammar fixing and improvement, and it has been polished.' }].to_json
+          {
+            'choices' => [{
+              'message' => {
+                'content' => '{"result": "This text needs grammar fixing and improvement, and it has been polished."}'
+              }
+            }]
+          }.to_json
         end
 
         before do
@@ -99,6 +105,58 @@ RSpec.describe HuggingFaceService do
         it 'makes HTTPS connection' do
           service.call(text)
           expect(mock_http).to have_received(:use_ssl=).with(true)
+        end
+
+        context 'when API returns response without choices' do
+          before do
+            allow(mock_response).to receive(:body).and_return({ 'error' => 'No choices' }.to_json)
+          end
+
+          it 'returns original text for unexpected response format' do
+            result = service.call(text)
+            expect(result).to eq(text)
+          end
+        end
+
+        context 'when API returns empty choices array' do
+          before do
+            allow(mock_response).to receive(:body).and_return({ 'choices' => [] }.to_json)
+          end
+
+          it 'returns original text' do
+            result = service.call(text)
+            expect(result).to eq(text)
+          end
+        end
+
+        context 'when API returns choices without message content' do
+          before do
+            allow(mock_response).to receive(:body).and_return({
+              'choices' => [{ 'other_field' => 'value' }]
+            }.to_json)
+          end
+
+          it 'returns original text' do
+            result = service.call(text)
+            expect(result).to eq(text)
+          end
+        end
+
+        context 'when message content is not valid JSON' do
+          before do
+            allow(mock_response).to receive(:body).and_return({
+              'choices' => [{
+                'message' => {
+                  'content' => 'invalid json string'
+                }
+              }]
+            }.to_json)
+          end
+
+          it 'returns original text' do
+            result = service.call(text)
+            expect(result).to eq(text)
+          end
         end
       end
 
@@ -166,7 +224,7 @@ RSpec.describe HuggingFaceService do
 
   describe 'URI configuration' do
     it 'uses the correct API endpoint' do
-      expect(described_class::API_URL).to eq('https://api-inference.huggingface.co/models/grammarly/coedit-large')
+      expect(described_class::API_URL).to eq('https://router.huggingface.co/v1/chat/completions')
     end
   end
 end

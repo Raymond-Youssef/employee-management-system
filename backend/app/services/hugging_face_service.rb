@@ -2,7 +2,7 @@ require 'net/http'
 require 'json'
 
 class HuggingFaceService
-  API_URL = 'https://api-inference.huggingface.co/models/grammarly/coedit-large'.freeze
+  API_URL = 'https://router.huggingface.co/v1/chat/completions'.freeze
 
   def initialize
     @api_key = ENV.fetch('HUGGINGFACE_API_KEY', nil)
@@ -16,8 +16,7 @@ class HuggingFaceService
     response = http.request(request)
 
     if response.code == '200'
-      result = JSON.parse(response.body)
-      result.is_a?(Array) ? result.first['generated_text'] : text
+      parse_response(response)
     else
       Rails.logger.error "HuggingFace API error: #{response.code} - #{response.body}"
       text
@@ -36,6 +35,7 @@ class HuggingFaceService
       begin
         http = Net::HTTP.new(uri.host, uri.port)
         http.use_ssl = true
+        http
       end
   end
 
@@ -44,13 +44,48 @@ class HuggingFaceService
     request['Authorization'] = "Bearer #{@api_key}"
     request['Content-Type'] = 'application/json'
     request.body = {
-      inputs: "Fix grammar: #{text}",
-      parameters: {
-        max_length: 200,
-        temperature: 0.7
-      }
+      **model_prompt,
+      messages: [{
+        role: 'user',
+        content: "Polish this text: '#{text}'"
+      }]
     }.to_json
 
     request
+  end
+
+  def parse_response(response)
+    result = JSON.parse(response.body)
+    JSON.parse(result['choices'][0]['message']['content'])['result']
+  end
+
+  def model_prompt
+    {
+      model: 'openai/gpt-oss-120b',
+      max_tokens: 3500,
+      temperature: 0.7,
+      top_p: 0.5,
+      stream: false,
+      response_format:
+    }
+  end
+
+  def response_format
+    {
+      type: 'json_schema',
+      json_schema: {
+        schema: {
+          type: 'object',
+          properties: {
+            result: {
+              type: 'string'
+            }
+          },
+          required: [],
+          additionalProperties: false
+        },
+        strict: true
+      }
+    }
   end
 end
