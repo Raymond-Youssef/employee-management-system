@@ -34,7 +34,7 @@ RSpec.describe 'Api::V1::Auth', :request do
 
     context 'with invalid password' do
       before do
-        post '/api/v1/auth/login', 
+        post '/api/v1/auth/login',
              params: { email: user.email, password: 'wrongpassword' },
              headers: api_headers
       end
@@ -50,7 +50,7 @@ RSpec.describe 'Api::V1::Auth', :request do
 
     context 'with non-existent email' do
       before do
-        post '/api/v1/auth/login', 
+        post '/api/v1/auth/login',
              params: { email: 'nonexistent@example.com', password: 'password123' },
              headers: api_headers
       end
@@ -96,9 +96,9 @@ RSpec.describe 'Api::V1::Auth', :request do
       end
 
       it 'creates a new user' do
-        expect {
+        expect do
           post '/api/v1/auth/register', params: valid_params, headers: api_headers
-        }.to change(User, :count).by(1)
+        end.to change(User, :count).by(1)
       end
 
       it 'returns a JWT token' do
@@ -136,20 +136,23 @@ RSpec.describe 'Api::V1::Auth', :request do
         end
 
         it 'does not create a new user' do
-          expect {
-            post '/api/v1/auth/register', params: valid_params.merge(email: 'existing@example.com'), headers: api_headers
-          }.not_to change(User, :count)
+          expect do
+            post '/api/v1/auth/register', params: valid_params.merge(email: 'existing@example.com'),
+                                          headers: api_headers
+          end.not_to change(User, :count)
         end
       end
 
       context 'when required fields are missing' do
         it 'returns unprocessable entity status' do
-          post '/api/v1/auth/register', params: { email: 'test@example.com', password: 'password123' }, headers: api_headers
+          post '/api/v1/auth/register', params: { email: 'test@example.com', password: 'password123' },
+                                        headers: api_headers
           expect(response).to have_http_status(:unprocessable_content)
         end
 
         it 'returns validation errors' do
-          post '/api/v1/auth/register', params: { email: 'test@example.com', password: 'password123' }, headers: api_headers
+          post '/api/v1/auth/register', params: { email: 'test@example.com', password: 'password123' },
+                                        headers: api_headers
           expect(json_response['errors']).to include("First name can't be blank")
           expect(json_response['errors']).to include("Last name can't be blank")
         end

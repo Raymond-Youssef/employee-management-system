@@ -6,23 +6,24 @@ module Api
       # TODO: paginate
       def index
         employees = User.all
-        render_success employees, each_serializer: UserSerializer, include_sensitive: false
+        serialized_employees = employees.map { |employee| serialize_employee(employee, include_sensitive: false) }
+        render_success(serialized_employees)
       end
 
       def show
         can_view_sensitive = current_user.can_view_sensitive_data?(@employee)
-        render_success @employee, serializer: UserSerializer, include_sensitive: can_view_sensitive
+        render_success(serialize_employee(@employee, include_sensitive: can_view_sensitive))
       end
 
       def current
-        render_success current_user, serializer: UserSerializer, include_sensitive: true
+        render_success(serialize_employee(current_user, include_sensitive: true))
       end
 
       def update
-        authorize(:sensitive_data)
-        
+        authorize(:self_or_manager, user: @employee)
+
         @employee.update!(employee_params)
-        render_success @employee, serializer: UserSerializer, include_sensitive: true
+        render_success(serialize_employee(@employee, include_sensitive: true))
       end
 
       private
@@ -36,7 +37,10 @@ module Api
                       :address)
       end
 
-
+      def serialize_employee(employee, include_sensitive: false)
+        serialized = UserSerializer.new(employee, params: { include_sensitive: include_sensitive })
+        serialized.serializable_hash[:data][:attributes]
+      end
     end
   end
 end

@@ -6,21 +6,21 @@ module Api
 
       def index
         authorize(:self_or_manager)
-        
+
         absence_requests = @employee.absence_requests.upcoming
         render_success absence_requests, each_serializer: AbsenceRequestSerializer
       end
 
       def create
         authorize(:self)
-        
+
         absence_request = @employee.absence_requests.create!(absence_request_params)
         render_success absence_request, serializer: AbsenceRequestSerializer, status: :created
       end
 
       def update
         authorize(:manager)
-        
+
         @absence_request.update!(status: params[:status])
         render_success @absence_request, serializer: AbsenceRequestSerializer
       end

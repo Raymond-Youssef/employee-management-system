@@ -28,7 +28,6 @@ module Api
         params.permit(:content)
       end
 
-
       def polish_feedback(content)
         PolishText.new(content).call
       rescue StandardError => e

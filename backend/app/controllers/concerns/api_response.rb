@@ -3,8 +3,8 @@ module ApiResponse
 
   private
 
-  def render_success(data, status: :ok, **options)
-    render json: data, status: status, **options
+  def render_success(data, status: :ok, **)
+    render(json: data, status: status, **)
   end
 
   def render_unauthorized(message = 'Not authorized')

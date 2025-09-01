@@ -2,6 +2,7 @@ module ExceptionHandler
   extend ActiveSupport::Concern
 
   included do
+    rescue_from Auth::ForbiddenError, with: :render_forbidden
     rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
     rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
     rescue_from JWT::DecodeError, with: :unauthorized_request

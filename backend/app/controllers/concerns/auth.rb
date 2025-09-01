@@ -1,9 +1,9 @@
 module Auth
   extend ActiveSupport::Concern
 
-  included { before_action :authenticate_request }
+  class ForbiddenError < StandardError; end
 
-  private
+  included { before_action :authenticate_request }
 
   def authenticate_request
     header = request.headers['Authorization']
@@ -19,22 +19,28 @@ module Auth
 
   def authorize(*permissions, user: nil)
     target_user = user || @employee || @user
-    
+
     permissions.each do |permission|
-      case permission
-      when :self
-        return render_forbidden unless current_user == target_user
-      when :manager
-        return render_forbidden unless current_user.can_manage?(target_user)
-      when :self_or_manager
-        return render_forbidden unless current_user == target_user || current_user.can_manage?(target_user)
-      when :sensitive_data
-        return render_forbidden unless current_user.can_view_sensitive_data?(target_user)
-      else
-        raise ArgumentError, "Unknown permission: #{permission}"
-      end
+      raise ForbiddenError unless authorized_for?(permission, target_user)
     end
   end
 
+  private
+
   attr_reader :current_user
+
+  def authorized_for?(permission, target_user)
+    case permission
+    when :self
+      current_user == target_user
+    when :manager
+      current_user.can_manage?(target_user)
+    when :self_or_manager
+      current_user == target_user || current_user.can_manage?(target_user)
+    when :sensitive_data
+      current_user.can_view_sensitive_data?(target_user)
+    else
+      raise ArgumentError, "Unknown permission: #{permission}"
+    end
+  end
 end

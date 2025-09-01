@@ -9,9 +9,9 @@ module Api
         if user.authenticate(params[:password])
           token = JsonWebToken.encode(user_id: user.id)
           render_success({
-            token:,
-            user: serialize_user(user)
-          })
+                           token:,
+                           user: serialize_user(user)
+                         })
         else
           render_unauthorized('Invalid credentials')
         end
@@ -21,7 +21,7 @@ module Api
         user = User.create!(user_params)
 
         token = JsonWebToken.encode(user_id: user.id)
-        render_success({ token:, user:  serialize_user(user) }, status: :created)
+        render_success({ token:, user: serialize_user(user) }, status: :created)
       end
 
       private
