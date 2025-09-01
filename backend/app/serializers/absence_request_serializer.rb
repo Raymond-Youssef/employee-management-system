@@ -1,5 +1,4 @@
-class AbsenceRequestSerializer
-  include JSONAPI::Serializer
+class AbsenceRequestSerializer < BaseSerializer
 
   attributes :id, :start_date, :end_date, :status, :created_at
 
