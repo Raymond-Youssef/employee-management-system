@@ -1,21 +1,29 @@
-# Employee Profile System
+# Employee Management System
 
-A modern employee profile management system built with Rails API, React, and PostgreSQL, demonstrating role-based access control and AI-powered features.
+A comprehensive employee management system built with Rails API backend and React TypeScript frontend, featuring secure role-based access control and AI-powered feedback enhancement.
 
-## Features
+## 🚀 Features
 
 ### Core Functionality
-- **Role-based access control**: Manager, Employee, and Co-worker roles with different permissions
-- **Employee profiles**: View and edit employee information based on permissions
-- **Feedback system**: Leave feedback for colleagues with optional AI-powered text polishing
-- **Absence requests**: Employees can request time off, managers can approve/reject
+- **Management Chain Authorization**: Hierarchical permissions based on organizational structure
+- **Employee Profiles**: Comprehensive employee information with sensitive data protection
+- **360° Feedback System**: Peer feedback with optional AI text polishing via HuggingFace
+- **Absence Management**: Time-off requests with manager approval workflow
+- **Manager Dashboard**: Tools for managing direct reports and pending requests
 
-### Technical Highlights
-- **JWT Authentication**: Secure token-based authentication
-- **Docker containerization**: Full application stack in Docker
-- **AI Integration**: HuggingFace API for feedback text improvement
-- **Modern React**: Hooks, React Query, and Tailwind CSS
-- **RESTful API**: Clean Rails API-only backend
+### Security & Authorization
+- **JWT Authentication**: Stateless token-based security
+- **Management Chain Logic**: Employees can view/edit data they manage or their own
+- **Sensitive Data Protection**: Salary, phone, address restricted to authorized users
+- **Backend-Driven Permissions**: Authorization logic enforced at API level
+
+### Technical Architecture
+- **Rails 8 API**: Modern backend with latest Rails features
+- **React 18 + TypeScript**: Type-safe frontend with latest React patterns
+- **TanStack Query v5**: Efficient data fetching and caching
+- **jsonapi-serializer**: Standardized API responses
+- **Docker Compose**: Containerized development environment
+- **PostgreSQL**: Robust relational database
 
 ## Quick Start
 
@@ -51,120 +59,173 @@ A modern employee profile management system built with Rails API, React, and Pos
    - Frontend: http://localhost:5173
    - Backend API: http://localhost:3000
 
-### Demo Accounts
+### 👤 Demo Accounts
 
-| Role | Email | Password |
-|------|-------|----------|
-| Manager | john.manager@company.com | password123 |
-| Employee | alice.dev@company.com | password123 |
-| Employee | bob.engineer@company.com | password123 |
+Access the system with these pre-configured accounts:
 
-## Architecture Decisions
+| Role | Email | Password | Access Level |
+|------|-------|----------|--------------|
+| Manager | john.manager@company.com | password123 | Full access to direct reports |
+| Employee | alice.dev@company.com | password123 | Own profile + feedback |
+| Employee | bob.engineer@company.com | password123 | Own profile + feedback |
 
-### Monorepo Structure
-Chose a monorepo to simplify deployment and code review, with clear separation between frontend and backend services.
+## 🏗️ Architecture & Design Decisions
 
-### Technology Stack
-- **Rails API**: Mature, convention-over-configuration framework perfect for rapid API development
-- **React + TypeScript**: Type safety and modern component architecture
-- **PostgreSQL**: Robust relational database for complex relationships
-- **Docker**: Consistent development environment and easy deployment
+### Management Chain Authorization
+The system implements hierarchical permissions based on organizational structure:
+- Users can view/edit their own data
+- Managers can view/edit data for all subordinates (including indirect reports)
+- Authorization is enforced at the backend API level
+- Frontend receives a `show_sensitive_data` flag from the backend
 
-### Security & Authentication
-- JWT tokens for stateless authentication
-- Role-based permissions enforced at the API level
-- Sensitive data (salary, phone) only visible to managers and profile owners
+### Technology Stack Rationale
+- **Rails 8 API**: Latest Rails with modern conventions, excellent for rapid API development
+- **React 18 + TypeScript**: Type safety, modern hooks, and component architecture
+- **TanStack Query v5**: Superior data fetching, caching, and synchronization
+- **jsonapi-serializer**: Standardized API responses with flexible attribute inclusion
+- **PostgreSQL**: Robust relational database supporting complex hierarchical queries
+- **Docker Compose**: Consistent development environment across all platforms
 
-### AI Integration
-- HuggingFace's free inference API for text polishing
-- Graceful fallback if API is unavailable
-- Optional feature that doesn't block core functionality
+### Security Implementation
+- **Stateless JWT Authentication**: Secure token-based auth without server-side sessions
+- **Backend Authorization**: All permission checks performed server-side
+- **Sensitive Data Protection**: Salary, phone, address conditionally serialized
+- **Management Chain Validation**: Recursive hierarchy checks in User model
 
-## API Endpoints
+### AI Integration Strategy
+- **HuggingFace Chat Completions API**: Modern endpoint for text enhancement
+- **Graceful Degradation**: System fully functional without AI features
+- **Environment-Based Configuration**: Optional API key setup via Docker environment
+
+## 📡 API Endpoints
 
 ### Authentication
-- `POST /api/v1/auth/login` - User login
-- `POST /api/v1/auth/register` - User registration
+- `POST /api/v1/auth/login` - Authenticate user and return JWT token
+- `POST /api/v1/auth/register` - Create new user account (if enabled)
 
-### Employees
-- `GET /api/v1/employees` - List all employees
-- `GET /api/v1/employees/:id` - Get employee details
-- `PATCH /api/v1/employees/:id` - Update employee (manager/owner only)
-- `GET /api/v1/profile` - Get current user profile
+### Employee Management
+- `GET /api/v1/employees` - List all employees (basic info only)
+- `GET /api/v1/employees/:id` - Get detailed employee profile (permission-based)
+- `PATCH /api/v1/employees/:id` - Update employee data (self or manager only)
+- `GET /api/v1/employees/current` - Get current user's full profile
 
-### Feedback
-- `GET /api/v1/employees/:id/feedbacks` - Get employee feedback
-- `POST /api/v1/employees/:id/feedbacks` - Add feedback
+### Feedback System
+- `GET /api/v1/employees/:id/feedbacks` - List feedback for employee
+- `POST /api/v1/employees/:id/feedbacks` - Create feedback (with optional AI polishing)
 
-### Absence Requests
-- `GET /api/v1/employees/:id/absence_requests` - Get absence requests
-- `POST /api/v1/employees/:id/absence_requests` - Create request
-- `PATCH /api/v1/employees/:id/absence_requests/:request_id` - Update status
+### Absence Management
+- `GET /api/v1/employees/:id/absence_requests` - List absence requests (permission-based)
+- `POST /api/v1/employees/:id/absence_requests` - Create absence request
+- `PATCH /api/v1/employees/:id/absence_requests/:request_id` - Update request status (manager only)
 
-## Development
+### Health Check
+- `GET /api/v1/health` - System health status
 
-### Running without Docker
+## 🛠️ Development
 
-**Backend:**
+### Local Development (without Docker)
+
+**Backend Setup:**
 ```bash
 cd backend
 bundle install
 rails db:create db:migrate db:seed
-rails server
+rails server -p 3000
 ```
 
-**Frontend:**
+**Frontend Setup:**
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### Testing
+### Testing & Quality
+
+**Backend Tests:**
 ```bash
-# Backend tests
+# Run all specs
 docker-compose exec backend rspec
 
-# Frontend tests
-docker-compose exec frontend npm test
+# Run specific test files
+docker-compose exec backend rspec spec/controllers/
+docker-compose exec backend rspec spec/models/
+docker-compose exec backend rspec spec/services/
 ```
 
-## What I'd Improve with More Time
+**Code Quality:**
+```bash
+# Rubocop linting
+docker-compose exec backend rubocop
 
-### Technical Improvements
-1. **Comprehensive test coverage**: Unit, integration, and E2E tests
-2. **Error handling**: Better error boundaries and user feedback
-3. **Caching strategy**: Redis for API responses and session management
-4. **Background jobs**: Sidekiq for async operations (notifications, reports)
-5. **WebSocket support**: Real-time updates for feedback and approvals
+# Fix auto-correctable issues
+docker-compose exec backend rubocop -A
+```
 
-### Feature Enhancements
-1. **Advanced search and filtering**: Employee directory with filters
-2. **Notification system**: Email/in-app notifications for requests and feedback
-3. **Dashboard analytics**: Manager dashboard with team insights
-4. **Bulk operations**: Approve multiple requests, export data
-5. **Mobile responsiveness**: Fully responsive design for all devices
+### Database Management
 
-### Infrastructure
-1. **Production configuration**: Separate Docker configs for dev/prod
-2. **CI/CD pipeline**: Automated testing and deployment
-3. **Monitoring**: Application performance monitoring and error tracking
-4. **API documentation**: Swagger/OpenAPI specification
-5. **Rate limiting**: Protect API endpoints from abuse
+**Access Rails Console:**
+```bash
+docker-compose exec backend rails console
+```
 
-### Security
-1. **Two-factor authentication**: Enhanced account security
-2. **Audit logging**: Track all sensitive operations
-3. **Password policies**: Enforce strong passwords
-4. **Session management**: Refresh tokens and session expiry
+**Reset Database:**
+```bash
+docker-compose exec backend rails db:reset
+```
 
-## Notes
+**Generate New Migration:**
+```bash
+docker-compose exec backend rails generate migration AddFieldToModel field:type
+```
 
-- The HuggingFace integration is optional. The app works without an API key.
-- Seed data includes sample employees, feedback, and absence requests.
-- The frontend uses Vite for fast development and hot module replacement.
-- All timestamps are stored in UTC and converted in the frontend.
+## 🚧 Future Improvements
 
-## License
+### High-Priority Enhancements
+- **Comprehensive Test Coverage**: Frontend unit tests, E2E testing with Cypress
+- **Real-time Notifications**: WebSocket integration for instant feedback/approval alerts
+- **Advanced Search & Filtering**: Employee directory with department, role, location filters
+- **Bulk Operations**: Multi-select for approving requests, batch feedback submission
+- **Mobile Optimization**: Touch-friendly UI and responsive design improvements
 
-This project was created as part of the NEWWORK technical assignment.
+### Infrastructure & DevOps
+- **Production Configuration**: Separate Docker configs, environment-specific settings
+- **CI/CD Pipeline**: GitHub Actions for automated testing, building, and deployment
+- **Performance Monitoring**: APM integration, error tracking, uptime monitoring
+- **API Documentation**: OpenAPI/Swagger specification with interactive docs
+- **Caching Layer**: Redis for session management and frequent query caching
+
+### Security & Compliance
+- **Audit Logging**: Complete activity tracking for sensitive data access
+- **Two-Factor Authentication**: Enhanced account security with TOTP/SMS
+- **Password Policies**: Complexity requirements, expiration, breach detection
+- **Rate Limiting**: API endpoint protection against abuse and DoS attacks
+- **Data Encryption**: At-rest encryption for sensitive employee information
+
+### Business Features
+- **Analytics Dashboard**: Manager insights, team performance metrics
+- **Advanced Reporting**: Absence trends, feedback analytics, export capabilities
+- **Integration APIs**: SSO with enterprise identity providers
+- **Workflow Engine**: Custom approval chains, automated notifications
+- **Document Management**: Attach files to feedback, absence request documentation
+
+## 📋 Technical Notes
+
+- **HuggingFace Integration**: Completely optional - system fully functional without API key
+- **Database Seeding**: Includes realistic sample data with management hierarchy
+- **Development Server**: Vite provides fast HMR and optimized development experience
+- **Time Handling**: All timestamps stored in UTC, localized in frontend
+- **Authorization**: Backend-driven permissions prevent client-side bypass attempts
+- **API Standards**: Follows jsonapi.org specification for consistent response format
+
+## 🏢 About
+
+This project demonstrates modern full-stack development practices including:
+- Clean architecture with clear separation of concerns
+- Security-first approach with backend-enforced authorization
+- Type-safe development with TypeScript throughout
+- Container-first development for consistency
+- AI integration with graceful degradation
+- Comprehensive testing strategy (backend complete, frontend planned)
+
+Built for the NEWWORK technical assignment, showcasing production-ready code patterns and architectural decisions.
