@@ -1,5 +1,4 @@
 class AbsenceRequestSerializer < BaseSerializer
-
   attributes :id, :start_date, :end_date, :status, :created_at
 
   attribute(:reason) { |object| object.reason || 'No reason provided' }

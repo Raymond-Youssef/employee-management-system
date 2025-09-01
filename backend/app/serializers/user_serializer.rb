@@ -1,6 +1,6 @@
 class UserSerializer < BaseSerializer
   attributes :id, :email, :first_name, :last_name, :full_name, :department, :position
-  
+
   # Computed property to determine if user is a manager
   attribute(:is_manager) { |user| user.direct_reports.any? }
 

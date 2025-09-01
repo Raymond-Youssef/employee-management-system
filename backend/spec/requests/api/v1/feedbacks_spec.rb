@@ -15,7 +15,9 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
     let!(:feedback1) { Fabricate(:feedback, employee: user, author: manager, content: 'First feedback') }
     let!(:feedback2) { Fabricate(:feedback, employee: user, author: other_user, content: 'Second feedback') }
     let!(:feedback3) { Fabricate(:feedback, employee: user, author: subordinate, content: 'Third feedback') }
-    let!(:other_employee_feedback) { Fabricate(:feedback, employee: other_user, author: user, content: 'Other feedback') }
+    let!(:other_employee_feedback) do
+      Fabricate(:feedback, employee: other_user, author: user, content: 'Other feedback')
+    end
 
     context 'when viewing employee feedbacks' do
       before do
@@ -128,7 +130,7 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params,
              headers: auth_headers
-        
+
         feedback = Feedback.last
         expect(feedback.employee).to eq(other_user)
         expect(feedback.author).to eq(user)
@@ -139,7 +141,7 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params,
              headers: auth_headers
-        
+
         expect(json_response).to include(
           'content' => valid_params[:content]
         )
@@ -164,7 +166,7 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
                params: valid_params,
                headers: auth_headers
         end.to change(Feedback, :count).by(1)
-        
+
         feedback = Feedback.last
         expect(feedback.employee).to eq(user)
         expect(feedback.author).to eq(user)
@@ -191,7 +193,7 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params.merge(polish_with_ai: true),
              headers: auth_headers
-        
+
         feedback = Feedback.last
         expect(feedback.content).to eq(polished_content)
       end
@@ -200,7 +202,7 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params.merge(polish_with_ai: true),
              headers: auth_headers
-        
+
         expect(PolishText).to have_received(:new).with(valid_params[:content])
         expect(polish_service).to have_received(:call)
       end
@@ -209,7 +211,7 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params.merge(polish_with_ai: true),
              headers: auth_headers
-        
+
         expect(json_response['content']).to eq(polished_content)
       end
     end
@@ -219,14 +221,14 @@ RSpec.describe 'Api::V1::Feedbacks', :request do
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params.merge(polish_with_ai: false),
              headers: auth_headers
-        
+
         feedback = Feedback.last
         expect(feedback.content).to eq(valid_params[:content])
       end
 
       it 'does not call the PolishText service' do
         expect(PolishText).not_to receive(:new)
-        
+
         post "/api/v1/employees/#{other_user.id}/feedbacks",
              params: valid_params.merge(polish_with_ai: false),
              headers: auth_headers

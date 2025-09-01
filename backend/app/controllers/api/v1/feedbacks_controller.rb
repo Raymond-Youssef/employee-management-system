@@ -12,9 +12,7 @@ module Api
         feedback = @employee.received_feedbacks.build(feedback_params)
         feedback.author = current_user
 
-        if params[:polish_with_ai].to_s.eql?('true')
-          feedback.content = PolishText.new(feedback.content).call
-        end
+        feedback.content = PolishText.new(feedback.content).call if params[:polish_with_ai].to_s.eql?('true')
 
         feedback.save!
         render_success FeedbackSerializer.attributes_only(feedback), status: :created

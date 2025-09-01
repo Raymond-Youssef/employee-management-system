@@ -19,10 +19,10 @@ RSpec.describe JsonWebToken do
     it 'sets expiration to 24 hours from now by default' do
       freeze_time = Time.current
       allow(Time).to receive(:current).and_return(freeze_time)
-      
+
       token = described_class.encode(payload)
       decoded = JWT.decode(token, described_class::SECRET_KEY)[0]
-      
+
       expected_exp = (freeze_time + 24.hours).to_i
       expect(decoded['exp']).to eq(expected_exp)
     end
@@ -31,7 +31,7 @@ RSpec.describe JsonWebToken do
       custom_exp = 1.hour.from_now
       token = described_class.encode(payload, custom_exp)
       decoded = JWT.decode(token, described_class::SECRET_KEY)[0]
-      
+
       expect(decoded['exp']).to eq(custom_exp.to_i)
     end
 
@@ -39,16 +39,16 @@ RSpec.describe JsonWebToken do
       complex_payload = {
         user_id: 123,
         email: 'test@example.com',
-        roles: ['admin', 'user'],
+        roles: %w[admin user],
         metadata: { login_time: Time.current.to_i }
       }
-      
+
       token = described_class.encode(complex_payload)
       decoded = JWT.decode(token, described_class::SECRET_KEY)[0]
-      
+
       expect(decoded['user_id']).to eq(123)
       expect(decoded['email']).to eq('test@example.com')
-      expect(decoded['roles']).to eq(['admin', 'user'])
+      expect(decoded['roles']).to eq(%w[admin user])
       expect(decoded['metadata']).to eq({ 'login_time' => complex_payload[:metadata][:login_time] })
     end
   end
@@ -133,7 +133,7 @@ RSpec.describe JsonWebToken do
     it 'preserves data through encode and decode cycle' do
       token = described_class.encode(original_payload)
       decoded = described_class.decode(token)
-      
+
       expect(decoded[:user_id]).to eq(original_payload[:user_id])
       expect(decoded[:email]).to eq(original_payload[:email])
       expect(decoded[:roles]).to eq(original_payload[:roles])
@@ -150,7 +150,7 @@ RSpec.describe JsonWebToken do
     it 'is consistent across calls' do
       token1 = described_class.encode({ data: 'test' })
       token2 = described_class.encode({ data: 'test' })
-      
+
       # Both should decode with the same secret
       expect { described_class.decode(token1) }.not_to raise_error
       expect { described_class.decode(token2) }.not_to raise_error

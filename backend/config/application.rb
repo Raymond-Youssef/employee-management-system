@@ -22,12 +22,12 @@ module EmployeeProfileApi
 
     # Ensure API behavior in all environments
     config.debug_exception_response_format = :api
-    
+
     # Allow Docker container connections
-    config.hosts << "backend"
-    config.hosts << "backend:3000"
-    config.hosts << "localhost"
-    config.hosts << "127.0.0.1"
+    config.hosts << 'backend'
+    config.hosts << 'backend:3000'
+    config.hosts << 'localhost'
+    config.hosts << '127.0.0.1'
 
     config.middleware.insert_before 0, Rack::Cors do
       allow do

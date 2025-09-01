@@ -36,7 +36,7 @@ RSpec.describe PolishText do
 
     it 'passes the original text to the API service' do
       expect(hugging_face_service).to receive(:call).with('This is original text that needs polishing.')
-      
+
       polish_service.call
     end
 
@@ -51,14 +51,14 @@ RSpec.describe PolishText do
     it 'handles nil text' do
       service = described_class.new(nil)
       expect(hugging_face_service).to receive(:call).with(nil)
-      
+
       service.call
     end
 
     it 'handles empty string' do
       service = described_class.new('')
       expect(hugging_face_service).to receive(:call).with('')
-      
+
       service.call
     end
 
@@ -76,15 +76,16 @@ RSpec.describe PolishText do
       it 'handles short text' do
         service = described_class.new('Hi')
         expect(hugging_face_service).to receive(:call).with('Hi')
-        
+
         service.call
       end
 
       it 'handles long text' do
-        long_text = 'This is a very long piece of text that contains multiple sentences and should be processed by the AI service to improve grammar, style, and overall readability of the content.'
+        long_text = 'This is a very long piece of text that contains multiple sentences and should be processed
+                by the AI service to improve grammar, style, and overall readability of the content.'
         service = described_class.new(long_text)
         expect(hugging_face_service).to receive(:call).with(long_text)
-        
+
         service.call
       end
 
@@ -92,7 +93,7 @@ RSpec.describe PolishText do
         special_text = 'Text with @symbols, #hashtags, and émojis! 😊'
         service = described_class.new(special_text)
         expect(hugging_face_service).to receive(:call).with(special_text)
-        
+
         service.call
       end
 
@@ -100,7 +101,7 @@ RSpec.describe PolishText do
         multiline_text = "First line\nSecond line\nThird line"
         service = described_class.new(multiline_text)
         expect(hugging_face_service).to receive(:call).with(multiline_text)
-        
+
         service.call
       end
     end
@@ -115,7 +116,7 @@ RSpec.describe PolishText do
     it 'creates a new instance each time it is called' do
       service1 = polish_service.send(:api_service)
       service2 = polish_service.send(:api_service)
-      
+
       expect(service1).not_to be(service2)
     end
   end
@@ -131,10 +132,10 @@ RSpec.describe PolishText do
       it 'uses HuggingFaceService to process text' do
         original_text = 'Text with bad grammar and needs fix'
         improved_text = 'Text with good grammar that has been fixed'
-        
+
         service = described_class.new(original_text)
         expect(mock_service).to receive(:call).with(original_text).and_return(improved_text)
-        
+
         result = service.call
         expect(result).to eq(improved_text)
       end
@@ -146,18 +147,18 @@ RSpec.describe PolishText do
       it 'each instance operates independently' do
         service1 = described_class.new(same_text)
         service2 = described_class.new(same_text)
-        
+
         mock_service1 = instance_double(HuggingFaceService)
         mock_service2 = instance_double(HuggingFaceService)
-        
+
         allow(HuggingFaceService).to receive(:new).and_return(mock_service1, mock_service2)
-        
+
         expect(mock_service1).to receive(:call).with(same_text).and_return('Result 1')
         expect(mock_service2).to receive(:call).with(same_text).and_return('Result 2')
-        
+
         result1 = service1.call
         result2 = service2.call
-        
+
         expect(result1).to eq('Result 1')
         expect(result2).to eq('Result 2')
       end

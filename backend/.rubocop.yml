@@ -69,4 +69,13 @@ Metrics/AbcSize:
   Max: 20
 
 RSpec/MultipleMemoizedHelpers:
-  Max: 10
+  Max: 15
+
+RSpec/IndexedLet:
+  Enabled: false
+
+RSpec/MessageSpies:
+  Enabled: false
+
+RSpec/StubbedMock:
+  Enabled: false

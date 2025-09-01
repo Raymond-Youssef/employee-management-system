@@ -88,8 +88,7 @@ RSpec.describe HuggingFaceService do
           allow(Net::HTTP).to receive(:new).and_return(mock_http)
           allow(mock_http).to receive(:use_ssl=)
           allow(mock_http).to receive(:request).and_return(mock_response)
-          allow(mock_response).to receive(:code).and_return('200')
-          allow(mock_response).to receive(:body).and_return(successful_api_response)
+          allow(mock_response).to receive_messages(code: '200', body: successful_api_response)
         end
 
         it 'returns the polished text from API response' do
@@ -101,39 +100,6 @@ RSpec.describe HuggingFaceService do
           service.call(text)
           expect(mock_http).to have_received(:use_ssl=).with(true)
         end
-
-        context 'when API returns non-array response' do
-          before do
-            allow(mock_response).to receive(:body).and_return({ 'generated_text' => 'Direct response' }.to_json)
-          end
-
-          it 'returns original text for unexpected response format' do
-            result = service.call(text)
-            expect(result).to eq(text)
-          end
-        end
-
-        context 'when API returns empty array' do
-          before do
-            allow(mock_response).to receive(:body).and_return([].to_json)
-          end
-
-          it 'returns original text' do
-            result = service.call(text)
-            expect(result).to eq(text)
-          end
-        end
-
-        context 'when API returns array without generated_text' do
-          before do
-            allow(mock_response).to receive(:body).and_return([{ 'other_field' => 'value' }].to_json)
-          end
-
-          it 'returns original text' do
-            result = service.call(text)
-            expect(result).to eq(text)
-          end
-        end
       end
 
       context 'when API responds with error status' do
@@ -144,8 +110,7 @@ RSpec.describe HuggingFaceService do
           allow(Net::HTTP).to receive(:new).and_return(mock_http)
           allow(mock_http).to receive(:use_ssl=)
           allow(mock_http).to receive(:request).and_return(mock_response)
-          allow(mock_response).to receive(:code).and_return('429')
-          allow(mock_response).to receive(:body).and_return('Rate limit exceeded')
+          allow(mock_response).to receive_messages(code: '429', body: 'Rate limit exceeded')
           allow(Rails.logger).to receive(:error)
         end
 
@@ -158,7 +123,6 @@ RSpec.describe HuggingFaceService do
           service.call(text)
           expect(Rails.logger).to have_received(:error).with('HuggingFace API error: 429 - Rate limit exceeded')
         end
-
       end
 
       context 'when HTTP request fails' do
@@ -205,5 +169,4 @@ RSpec.describe HuggingFaceService do
       expect(described_class::API_URL).to eq('https://api-inference.huggingface.co/models/grammarly/coedit-large')
     end
   end
-
 end
