@@ -9,8 +9,8 @@ module Api
         if user.authenticate(params[:password])
           token = JsonWebToken.encode(user_id: user.id)
           render_success({
-            token: token,
-            user: ActiveModelSerializers::SerializableResource.new(user, serializer: UserSerializer)
+            token:,
+            user: serialize_user(user)
           })
         else
           render_unauthorized('Invalid credentials')
@@ -18,20 +18,20 @@ module Api
       end
 
       def register
-        user = User.new(user_params)
-        user.save!
-        
+        user = User.create!(user_params)
+
         token = JsonWebToken.encode(user_id: user.id)
-        render_success({
-          token: token,
-          user: ActiveModelSerializers::SerializableResource.new(user, serializer: UserSerializer)
-        }, status: :created)
+        render_success({ token:, user:  serialize_user(user) }, status: :created)
       end
 
       private
 
       def user_params
         params.permit(:email, :password, :first_name, :last_name, :department, :position, :phone, :hire_date)
+      end
+
+      def serialize_user(user)
+        UserSerializer.new(user).serializable_hash[:data][:attributes]
       end
     end
   end

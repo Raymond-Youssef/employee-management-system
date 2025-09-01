@@ -8,6 +8,9 @@ Rails.application.configure do
   config.cache_store = :null_store
   config.action_dispatch.show_exceptions = :rescuable
   config.action_controller.allow_forgery_protection = false
+
+  # Disable host authorization in test environment
+  config.host_authorization = { exclude: ->(_request) { true } }
   config.active_storage.service = :test
   config.active_support.deprecation = :stderr
   config.active_support.disallowed_deprecation = :raise

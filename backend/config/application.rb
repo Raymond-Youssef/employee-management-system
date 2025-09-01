@@ -20,6 +20,9 @@ module EmployeeProfileApi
     config.load_defaults 7.1
     config.api_only = true
 
+    # Ensure API behavior in all environments
+    config.debug_exception_response_format = :api
+
     config.middleware.insert_before 0, Rack::Cors do
       allow do
         origins '*'
