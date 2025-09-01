@@ -11,7 +11,7 @@ class HuggingFaceService
   def call(text)
     return text if @api_key.blank?
 
-    request = init_request
+    request = init_request(text)
 
     response = http.request(request)
 
@@ -39,7 +39,7 @@ class HuggingFaceService
       end
   end
 
-  def init_request
+  def init_request(text)
     request = Net::HTTP::Post.new(uri)
     request['Authorization'] = "Bearer #{@api_key}"
     request['Content-Type'] = 'application/json'
